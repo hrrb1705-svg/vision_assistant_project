@@ -15,19 +15,25 @@ android {
     }
 
     signingConfigs {
-        debug {
-            storeFile file('debug.keystore')
-            storePassword 'android'
-            keyAlias 'androiddebugkey'
-            keyPassword 'android'
+        release {
+            // Keystore is decoded from the BNA_KEYSTORE_B64 secret by the workflow.
+            def ksPath = System.getenv("BNA_KEYSTORE_PATH")
+            if (ksPath == null || ksPath.isEmpty()) {
+                throw new GradleException("BNA_KEYSTORE_PATH is not set; signing secrets are required.")
+            }
+            storeFile file(ksPath)
+            storePassword System.getenv("BNA_KS_PASS")
+            keyAlias System.getenv("BNA_KEY_ALIAS")
+            keyPassword System.getenv("BNA_KEY_PASS")
         }
     }
 
     buildTypes {
         debug {
-            signingConfig signingConfigs.debug
+            signingConfig signingConfigs.release
         }
         release {
+            signingConfig signingConfigs.release
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
